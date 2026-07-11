@@ -1,0 +1,19 @@
+{
+  "candidate": {
+    "name": "Rahul Sharma",
+    "email": "rahul.sharma@gmail.com",
+    "phone": "+91-9876543210",
+    "college": "Goa College of Engineering",
+    "role": "Software Engineering Intern",
+    "skills": [
+      "Python",
+      "FastAPI",
+      "React",
+      "SQL"
+    ],
+    "projects": [
+      "Resume Analyzer",
+      "Bus Tracking System"
+    ]
+  }
+}

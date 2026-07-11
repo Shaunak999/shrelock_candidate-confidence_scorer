@@ -1,0 +1,18 @@
+{
+  "meeting": {
+    "meeting_id": "INT-2026-001",
+    "platform": "Google Meet",
+    "scheduled_time": "2026-07-10T10:00:00",
+    "duration_minutes": 30,
+    "interviewers": [
+      {
+        "name": "Priya Nair",
+        "email": "priya@sherlock.ai"
+      },
+      {
+        "name": "Amit Gupta",
+        "email": "amit@sherlock.ai"
+      }
+    ]
+  }
+}

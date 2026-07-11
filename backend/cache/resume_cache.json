@@ -1,0 +1,34 @@
+{
+  "c1a423e0d18cefd00a9efe47250663aa": {
+    "score": 72,
+    "matched_skills": [
+      "FastAPI",
+      "React"
+    ],
+    "matched_projects": [
+      "Resume Analyzer"
+    ],
+    "matched_education": true,
+    "matched_experience": false
+  },
+  "7cc3f6c16c57ae0d0dd82fcce054f119": {
+    "score": 0,
+    "matched_skills": [],
+    "matched_projects": [],
+    "matched_education": false,
+    "matched_experience": false
+  },
+  "ad98cc54acc6e9ebb5a49bc454b9edf1": {
+    "score": 60,
+    "matched_skills": [
+      "Python",
+      "React"
+    ],
+    "matched_projects": [
+      "Resume Analyzer",
+      "Bus Tracking System"
+    ],
+    "matched_education": true,
+    "matched_experience": false
+  }
+}

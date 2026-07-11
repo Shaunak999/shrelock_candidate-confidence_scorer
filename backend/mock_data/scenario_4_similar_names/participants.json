@@ -1,0 +1,31 @@
+{
+  "participants": [
+    {
+      "id": "P1",
+      "display_name": "Rahul Sharma",
+      "email": "rahul.sharma@gmail.com",
+      "join_time": "10:01",
+      "leave_time": "10:31",
+      "camera_on": true,
+      "mic_on": true
+    },
+    {
+      "id": "P2",
+      "display_name": "Rahul Nair",
+      "email": "rahul@sherlock.ai",
+      "join_time": "09:58",
+      "leave_time": "10:31",
+      "camera_on": true,
+      "mic_on": true
+    },
+    {
+      "id": "P3",
+      "display_name": "Amit Gupta",
+      "email": "amit@sherlock.ai",
+      "join_time": "09:59",
+      "leave_time": "10:31",
+      "camera_on": true,
+      "mic_on": true
+    }
+  ]
+}
