@@ -1,296 +1,330 @@
-# Sherlock: Real-Time Interview Candidate Identification
+# Sherlock – Real-Time Candidate Identification System
 
-A working prototype that automatically identifies the interview candidate during live meetings using multiple weak signals and AI/LLM analysis.
+> AI-powered system for identifying the actual candidate in an online interview using multiple weak signals, explainable confidence scoring, and continuous confidence updates.
+
+---
 
 ## Overview
 
-Sherlock combines **5 independent scoring signals** to identify the correct interview candidate with high confidence, even when names are wrong, participants join late, or information is missing.
+During an online interview, multiple participants may join the meeting (candidate, interviewer, recruiter, observer, etc.). The objective of this project is to continuously identify which participant is the actual candidate by combining multiple independent signals instead of relying on a single rule.
 
-**Current Accuracy:** 90% confidence identification with complete signal explanations.
+The system follows an event-driven architecture where confidence is updated as more interview data becomes available.
 
-## Architecture
+---
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                    React Frontend (Vite)                    │
-│  - Scenario selection UI                                    │
-│  - Real-time signal visualization                           │
-│  - Confidence badge & ranking display                       │
-│  - Error handling & loading states                          │
-└────────────────────────┬────────────────────────────────────┘
-                         │ HTTP/JSON
-                         ▼
-┌─────────────────────────────────────────────────────────────┐
-│              FastAPI Backend (Python 3.14)                  │
-│  - /identify endpoint with scenario parameter               │
-│  - Mock data loading (5 test scenarios)                     │
-│  - Score aggregation & confidence calculation               │
-└────────┬──────────┬──────────┬──────────┬──────────┬────────┘
-         │          │          │          │          │
-    Signal 1    Signal 2    Signal 3    Signal 4    Signal 5
-         │          │          │          │          │
-    ┌────▼──┐  ┌────▼──┐  ┌────▼──┐  ┌────▼──┐  ┌────▼──────┐
-    │ Name  │  │ Email │  │ Join  │  │Speech │  │  Resume   │
-    │ Match │  │ Match │  │ Time  │  │Analyze│  │  Analysis │
-    └───────┘  └───────┘  └───────┘  └───────┘  └─────┬─────┘
-                                                        │
-                                                   ┌────▼────┐
-                                                   │ Groq API│
-                                                   │ LLaMA   │
-                                                   └─────────┘
-```
+## Features
 
-## Five Scoring Signals
+- Multi-signal candidate identification
+- Continuous confidence updates
+- Explainable AI decisions
+- Resume-to-transcript semantic matching using Groq LLM
+- Multiple interview scenarios
+- Event replay simulation
+- Interactive React dashboard
+- Participant ranking
+- Graceful ambiguity handling
 
-### Signal 1: Name Match (20 points max)
-- **Method:** Fuzzy string matching using RapidFuzz
-- **Input:** Candidate name vs. Participant display name
-- **Scoring:** 100% similarity = 20 points
-- **Handles:** Typos, partial names, nicknames
-- **Example:** "Rahul Sharma" matches 100% with "Rahul Sharma" ✅
+---
 
-### Signal 2: Email Match (20 points max)
-- **Method:** Exact string comparison
-- **Input:** Candidate email vs. Participant email
-- **Scoring:** Perfect match = 20 points, no match = 0 points
-- **Confidence:** Highest signal (emails rarely match by coincidence)
-- **Example:** "rahul@company.com" == "rahul@company.com" ✅
-
-### Signal 3: Join Time (5 points max)
-- **Method:** Timestamp analysis
-- **Input:** Meeting scheduled time vs. Participant join time
-- **Scoring:**
-  - Early arrival or <2 min late = 5/5
-  - 2-5 minutes late = 4/5
-  - 5-10 minutes late = 2/5
-  - >10 minutes late = 0/5
-- **Reasoning:** Candidates typically join on time or slightly late
-- **Example:** Joined 1 minute late = 5/5 ✅
-
-### Signal 4: Speaking Duration (15 points max)
-- **Method:** Transcript analysis
-- **Input:** Speaking count per participant
-- **Scoring:** Ratio = (participant_speaking_count / max_speaking_count) × 15
-- **Reasoning:** Candidates typically speak more than interviewers
-- **Example:** P1 speaks 45 times, P2 speaks 30 times → P1 = 15/15 ✅
-
-### Signal 5: Resume Match (20 points max)
-- **Method:** LLM-based skill/project matching using Groq API
-- **Input:** Resume JSON + Participant transcript
-- **Processing:**
-  1. Extract skills, projects, education, experience from resume
-  2. Compare with what participant said in interview
-  3. LLM scores similarity 0-100
-  4. Convert score to 0-20 points
-- **Scoring:** Up to 20 points based on resume alignment
-- **Example:** Matched FastAPI, React, Resume Analyzer project = 12/20 ✅
-
-## Confidence Calculation
+## System Architecture
 
 ```
-Confidence = (Total Score / Max Score) × 100
-
-Total Score = Sum of all 5 signals
-Max Score = 80 (20+20+5+15+20)
-
-90% Confidence = 72/80 points
+                    Mock Interview Data
+                             │
+                             ▼
+                  Event Simulation Engine
+                             │
+                             ▼
+                    Signal Processing Layer
+                             │
+                             ▼
+                  Weighted Scoring Engine
+                             │
+                             ▼
+                  Confidence Calculator
+                             │
+                             ▼
+                  Explainability Generator
+                             │
+                             ▼
+                      FastAPI REST API
+                             │
+                             ▼
+                    React Dashboard
 ```
 
-## Test Scenarios
+---
 
-### Scenario 1: Normal Case ✅
-- **Setup:** All information correct, candidate joins on time
-- **Expected:** High confidence identification
-- **Result:** 90% confidence for Rahul Sharma
+## Tech Stack
 
-### Scenario 2: Wrong Name ✅
-- **Setup:** Candidate enters wrong display name
-- **Expected:** System still identifies via other signals
-- **Result:** Name signal fails, but email + join time identify correctly
+### Frontend
 
-### Scenario 3: Camera Off
-- **Setup:** Candidate joins with camera disabled
-- **Expected:** System works without video
-- **Result:** All 5 signals work without camera feed
+- React
+- Vite
+- Tailwind CSS
+- Recharts
 
-### Scenario 4: Similar Names ✅
-- **Setup:** Interviewer and candidate have similar names
-- **Expected:** Email + join time disambiguate
-- **Result:** Correct candidate identified despite name similarity
+### Backend
 
-### Scenario 5: Candidate Joins Late ✅
-- **Setup:** Candidate joins 5+ minutes after meeting start
-- **Expected:** Join time signal reduced but not blocking
-- **Result:** Still identified with high confidence via other signals
+- FastAPI
+- Python
 
-## Getting Started
+### AI
 
-### Prerequisites
-- Python 3.14+
-- Node.js 18+
-- Groq API key (free at https://console.groq.com)
+- Groq API
+- Llama 3.3 70B
 
-### Backend Setup
+### Other Libraries
+
+- RapidFuzz
+- python-dotenv
+- Uvicorn
+
+---
+
+# Signal Design
+
+The system identifies the candidate using multiple independent signals.
+
+| Signal | Description | Weight |
+|---------|-------------|--------|
+| Display Name Match | Fuzzy matching between participant name and candidate name | 20 |
+| Email Match | Compares participant email with invited candidate email | 20 |
+| Resume Match | Compares participant transcript with candidate resume using an LLM | 20 |
+| Speaking Behaviour | Uses speaking duration and activity | 15 |
+| Join Time | Measures proximity to scheduled interview start | 5 |
+| Screen Sharing | Detects screen sharing behaviour | 5 |
+
+Each signal independently produces:
+
+- Score
+- Maximum score
+- Explanation
+
+The final confidence score is calculated by combining all signal contributions.
+
+---
+
+# Continuous Confidence Updates
+
+Unlike a traditional one-time prediction, the system continuously updates confidence throughout the interview.
+
+Example:
+
+| Time | Confidence |
+|------|------------|
+| 00:00 | 42% |
+| 01:20 | 58% |
+| 03:15 | 76% |
+| 05:40 | 91% |
+
+Every new meeting event triggers a confidence recalculation.
+
+---
+
+# Explainability
+
+Every prediction includes reasoning.
+
+Example:
+
+```
+Display Name      18 / 20
+Email Match       20 / 20
+Resume Match      19 / 20
+Speaking          14 / 15
+Join Time          5 / 5
+Screen Share       5 / 5
+```
+
+The application explains why each signal contributed to the final confidence score.
+
+---
+
+# Project Structure
+
+```
+Sherlock/
+│
+├── backend/
+│   ├── app.py
+│   ├── scorer.py
+│   ├── services/
+│   ├── signals/
+│   ├── mock_data/
+│   └── requirements.txt
+│
+├── frontend/
+│   ├── src/
+│   ├── public/
+│   ├── package.json
+│   └── vite.config.js
+│
+├── README.md
+└── architecture.png
+```
+
+---
+
+# Installation
+
+## Clone Repository
+
+```bash
+git clone https://github.com/YOUR_USERNAME/sherlock-candidate-identification.git
+cd sherlock-candidate-identification
+```
+
+---
+
+## Backend
 
 ```bash
 cd backend
 
-# Create virtual environment
-python -m venv .venv
-.venv\Scripts\activate  # On Windows
-# OR: source .venv/bin/activate  # On macOS/Linux
+python -m venv venv
+```
 
-# Install dependencies
-pip install fastapi uvicorn rapidfuzz python-dotenv groq
+Windows
 
-# Create .env file with your Groq API key
-echo "GROQ_API_KEY=your_key_here" > .env
+```bash
+venv\Scripts\activate
+```
 
-# Start server
+Linux / macOS
+
+```bash
+source venv/bin/activate
+```
+
+Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+Create `.env`
+
+```
+GROQ_API_KEY=YOUR_API_KEY
+```
+
+Run backend
+
+```bash
 uvicorn app:app --reload
 ```
 
-Server runs on: http://127.0.0.1:8000
+Backend runs at
 
-### Frontend Setup
+```
+http://localhost:8000
+```
+
+---
+
+## Frontend
 
 ```bash
 cd frontend
 
-# Install dependencies
 npm install
 
-# Start dev server
 npm run dev
 ```
 
-Frontend runs on: http://localhost:5173
+Frontend runs at
 
-### API Endpoint
-
-```bash
-curl "http://127.0.0.1:8000/identify?scenario=scenario_1_normal"
+```
+http://localhost:5173
 ```
 
-**Response Format:**
-```json
-{
-  "candidate": {
-    "participant_id": "P1",
-    "display_name": "Rahul Sharma",
-    "confidence": 90.0,
-    "total_score": 72.0,
-    "max_score": 80,
-    "signals": [
-      {
-        "signal": "Name Match",
-        "score": 20.0,
-        "max_score": 20,
-        "reason": "Similarity = 100.0%"
-      },
-      ...
-    ]
-  },
-  "ranking": [
-    { "participant_id": "P1", ... },
-    { "participant_id": "P2", ... }
-  ],
-  "ambiguous": false
-}
-```
+---
 
-## Key Features
+# API Endpoints
 
-✅ **Multiple Weak Signals** - Never relies on single heuristic
-✅ **Confidence Scoring** - 0-100% confidence with clear scoring breakdown
-✅ **Explainability** - Every decision explained per signal
-✅ **Real-Time Processing** - Sub-second response time
-✅ **Ambiguity Handling** - Shows all participants ranked by confidence
-✅ **Missing Data Tolerance** - Works even with incomplete information
-✅ **LLM Integration** - Advanced resume/skill matching using Groq LLaMA
-✅ **Fuzzy Matching** - Handles typos and partial name matches
+| Method | Endpoint | Description |
+|---------|----------|-------------|
+| GET | / | Health check |
+| GET | /identify | Identify candidate |
+| GET | /simulation/timeline | Continuous confidence timeline |
+| GET | /signals/{participant_id} | Signal breakdown |
+| GET | /participants | Participant information |
 
-## Technology Stack
+---
 
-**Backend:**
-- FastAPI - REST API framework
-- Python 3.14 - Programming language
-- RapidFuzz - String similarity matching
-- Groq API - LLM for resume analysis
-- python-dotenv - Environment variable management
+# Evaluation
 
-**Frontend:**
-- React 19.2 - UI framework
-- Vite 8.1 - Build tool & dev server
-- Axios - HTTP client
-- CSS3 - Styling (responsive design)
+The system was evaluated using multiple simulated interview scenarios.
 
-**Data:**
-- JSON - Mock data format (5 scenarios)
-- Mock participants, transcripts, meeting metadata
+| Scenario | Expected Result | Outcome |
+|----------|----------------|---------|
+| Normal Interview | Correct candidate identified | Success |
+| Wrong Display Name | Resume and email compensate | Success |
+| Similar Names | Multiple signals disambiguate | Success |
+| Late Join | Confidence decreases appropriately | Success |
+| Silent Candidate | Speaking score decreases | Success |
+| Observer Speaks More | Resume signal prevents incorrect selection | Success |
 
-## Assumptions
+---
 
-1. **Audio/Video Available** - System assumes transcript data is available (actual audio/video processing would be added in production)
-2. **Email Reliability** - Email match is treated as high-confidence signal (assumes calendar integration)
-3. **Transcript Accuracy** - Assumes speaker-attributed transcript is accurate
-4. **Single Candidate** - System assumes one primary candidate per meeting
-5. **Metadata Accuracy** - Calendar invite and participant lists are correct
-6. **Network Latency** - Sub-second API response time assumed
+# Assumptions
 
-## Edge Cases Handled
+- Meeting data is available as structured JSON.
+- Transcript is speaker attributed.
+- Resume metadata is available before the interview.
+- Meeting events are replayed to simulate real-time behaviour.
+- Signal weights are manually configured.
 
-| Edge Case | Solution |
-|-----------|----------|
-| Wrong display name | Fuzzy name matching + email verification |
-| Late joining | Join time signal reduced but not blocking |
-| Camera off | System works without video signals |
-| Similar names | Email + join time + speaking pattern disambiguation |
-| Missing email | Uses other 4 signals for identification |
-| No transcript data | Falls back to name + email + join time |
-| All names matching | Speaking duration and email act as tiebreakers |
+---
 
-## Performance Metrics
+# Limitations
 
-- **Latency:** <200ms per identification
-- **Accuracy:** 90% on test scenarios
-- **Scalability:** Handles 100+ participants (not bottleneck)
-- **API Calls:** 1 LLM call per participant (batching possible)
+- Uses simulated meeting data.
+- No direct Zoom or Google Meet integration.
+- No speaker diarization.
+- No webcam-based identity verification.
+- Manual signal weighting.
+- Prototype intended for demonstration purposes.
 
-## Limitations & Future Improvements
+---
 
-### Current Limitations
-1. **Mock Data Only** - Uses JSON files instead of live meeting data
-2. **No Real-Time Updates** - Single snapshot identification (could be continuous)
-3. **Limited Audio Analysis** - No voice cloning detection or accent analysis
-4. **No Video Analysis** - Deepfake detection not implemented
-5. **Basic ML** - No trained models for behavioral analysis
+# Future Improvements
 
-### Future Improvements
-1. **Real-Time Updates** - WebSocket connection for continuous confidence updates
-2. **Voice Analysis** - Speaker verification using audio fingerprinting
-3. **Behavioral Analysis** - Eye gaze, typing patterns, mouse movement
-4. **Deepfake Detection** - Face recognition + liveness detection
-5. **Learning Pipeline** - Update signal weights based on historical accuracy
-6. **Multi-Modal Fusion** - Computer vision + NLP + audio analysis
-7. **Uncertainty Quantification** - Bayesian confidence intervals
-8. **Agentic Workflow** - Follow-up questions to disambiguate candidates
+- Zoom SDK integration
+- Google Meet integration
+- Live audio processing
+- Speaker diarization
+- Face verification
+- Voice biometrics
+- Machine-learned signal weights
+- Online learning from interview feedback
+- Confidence calibration
 
-## Testing
+---
 
-All 5 test scenarios included in `mock_data/`:
-- scenario_1_normal
-- scenario_2_wrong_name
-- scenario_3_cameraoff
-- scenario_4_similar_names
-- scenario_5_candidate_joins_late
+# Demo
 
-Run frontend, select scenario, click "🚀 Identify Candidate" to test.
+The project includes:
 
-## Author
+- Working prototype
+- Architecture diagram
+- Demo video
+- GitHub repository
+- Evaluation report
 
-Built as Sherlock Internship Challenge submission.
+---
+
+# Author
+
+**Shaunak Harmalkar**
+
+Information Technology Student
+
+Goa, India
+
+---
 
 ## License
 
-MIT
+This project was developed as part of the Sherlock AI Engineering Internship Challenge.
